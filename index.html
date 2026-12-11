@@ -1216,6 +1216,8 @@ body.lock{overflow:hidden}
 .tmore{border:0;background:none;color:var(--blue);font:inherit;font-size:12.5px;font-weight:600;padding:4px 0;cursor:pointer}
 .tbook{margin-left:auto;display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:9px;background:var(--green);color:#fff;font-size:13.5px;font-weight:700;text-decoration:none;white-space:nowrap}
 .tbook:hover{background:var(--green-d)}
+.tbook.alt{background:var(--paper);color:var(--green-d);border:1px solid var(--green-l)}
+.tbook.alt:hover{background:var(--green-s)}
 @media(hover:hover){.tchip:hover{border-color:var(--green-l)}}
 
 /* ── 히어로 제목 오른쪽: 홈 화면에 추가 (작은 알약 버튼) ───────── */
@@ -1755,7 +1757,9 @@ const TERM_INFO = {"name": "음성공용버스터미널(시외)", "addr": "음�
 const TERM_ROUTES = [{"id":"es-0","dest":"서울(동서울)","kind":"시외","fare":"11,800원","dur":"약 1시간 30분","times":[],"note":"평일 17회·주말 16회 운행, 첫차 06:20·막차 20:30. 2026-12-01부터 음성·금왕·대소 정류소 좌석예매제를 합니다. 출발 시각은 버스타고·티머니GO에서 확인하세요.","book":"bustago","srch":"음성 동서울"},{"id":"es-1","dest":"서울(남부터미널)","kind":"시외","fare":"","dur":"약 1시간 30분","times":[],"note":"첫차 06:30·막차 21:00, 약 30분 간격. 시각은 예매처에서 확인하세요.","book":"bustago","srch":"음성 서울남부"},{"id":"es-2","dest":"청주","kind":"시외","fare":"","dur":"약 1시간","times":[],"note":"첫차 06:55·막차 21:00, 30~60분 간격. 청주공항 방면 편도 있습니다.","book":"bustago","srch":"음성 청주"},{"id":"es-3","dest":"충주","kind":"시외","fare":"","dur":"약 30분","times":[],"note":"첫차 06:59·막차 19:39, 30~60분 간격.","book":"bustago","srch":"음성 충주"},{"id":"es-4","dest":"수원 · 안산 · 안성","kind":"시외","fare":"","dur":"수원 약 1시간 40분 · 안성 약 1시간","times":[],"note":"수원(권선·팔달), 안산, 안성, 여주, 이천 방면이 있습니다. 배차가 적어 시각은 버스타고에서 확인하세요.","book":"bustago","srch":"음성 수원"},{"id":"es-5","dest":"인천 · 인천공항","kind":"시외","fare":"","dur":"약 2시간 ~ 2시간 30분","times":[],"note":"인천(미추홀)과 인천공항 방면이 있습니다. 하루 몇 회뿐이라 예매 전 시각 확인이 필요합니다.","book":"bustago","srch":"음성 인천공항"},{"id":"es-6","dest":"원주 · 제천 · 단양","kind":"시외","fare":"","dur":"원주 약 1시간 · 제천 약 1시간 30분","times":[],"note":"원주, 제천, 단양 방면이 있습니다. 노선별 배차가 달라 예매처에서 확인하세요.","book":"bustago","srch":"음성 원주"},{"id":"es-7","dest":"진천 · 증평 · 강릉 · 밀양","kind":"시외","fare":"","dur":"진천 약 30분 · 강릉 약 3시간","times":[],"note":"진천·증평은 농어촌버스와 함께 다닐 수 있고, 강릉·밀양은 하루 1~2회 수준입니다.","book":"bustago","srch":"음성 진천"},{"id":"es-8","dest":"음성역 (충북선)","kind":"기차","fare":"코레일 요금표","dur":"터미널에서 차로 3분","times":[],"note":"충북선 무궁화호가 섭니다. 열차 시각은 코레일 시간표로 확인하세요.","book":"korail","srch":"음성역"}];
 const TERM_BOOK = {
   kobus: 'https://www.kobus.co.kr/mrs/rotinf.do',
-  bustago: 'https://www.bustago.or.kr/newweb/kr/ticket/ticket.do'
+  bustago: 'https://www.bustago.or.kr/newweb/kr/ticket/ticket.do',
+  korail: 'https://www.korail.com/ticket/main',
+  srt: 'https://etk.srail.kr/main.do'
 };
 const TERM_BANDS = [['am','오전 (~12시)'],['pm','오후 (12~18시)'],['ev','저녁 (18시~)']];
 const TERM_KINDS = [['고속','고속'],['시외','시외'],['공항','공항']];
@@ -2671,6 +2675,10 @@ function termCard(r){
       : '';
     return `<div class="tdir">${head}<div class="tc-times${many ? ' many' : ''}">${body}</div></div>`;
   };
+  const bookHref = TERM_BOOK[r.book] || '';
+  const bookLabel = r.book === 'korail' ? '코레일 예매' : '예매하기';
+  const srtBtn = bookHref && r.book === 'korail' && /SRT/.test(r.dest)
+    ? `<a class="tbook alt" href="${TERM_BOOK.srt}" target="_blank" rel="noopener">SRT 예매</a>` : '';
   return `<article class="tcard" data-open="false" data-kind="${r.kind}">
     <div class="tc-h"><span class="tbadge ${cls}">${r.kind}</span><b class="tc-d">${termEsc(r.dest)}</b>${favBtn('bus:' + r.id, true, false)}</div>
     <p class="tc-m">${meta}</p>
@@ -2678,7 +2686,7 @@ function termCard(r){
     <div class="tdirs">${groups.map(groupHtml).join('')}</div>
     <div class="tc-f">
       ${many ? `<button class="tmore" type="button" data-label="${shown}회 모두 보기">${shown}회 모두 보기</button>` : ''}
-      <a class="tbook" href="${TERM_BOOK[r.book]}" target="_blank" rel="noopener">예매하기</a>
+      ${bookHref ? `<a class="tbook" href="${bookHref}" target="_blank" rel="noopener">${bookLabel}</a>${srtBtn}` : ''}
     </div>
   </article>`;
 }
